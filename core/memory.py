@@ -191,6 +191,12 @@ def add_memory(
     now = _utc_now()
     with _LOCK:
         connection = get_connection()
+        duplicate = connection.execute(
+            "SELECT id FROM memories WHERE content = ? AND active = 1",
+            (content.strip(),),
+        ).fetchone()
+        if duplicate is not None:
+            return None
         cursor = connection.execute(
             "INSERT INTO memories (kind, content, source_conversation_id, "
             "importance, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",

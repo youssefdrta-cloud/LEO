@@ -8,7 +8,7 @@ from pathlib import Path
 
 from core.hardware import PERF_MODES, detect_hardware
 
-_LOCK = threading.Lock()
+_LOCK = threading.RLock()
 _STATE: dict[str, Path | None] = {"path": None}
 
 _DEFAULTS: dict[str, object] = {
