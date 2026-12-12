@@ -1,4 +1,4 @@
-// MAX Stage 1A — native C++ inference test on llama.cpp.
+// LEO Stage 1A — native C++ inference test on llama.cpp.
 //
 // Loads a GGUF model, streams generated tokens to stdout, and reports:
 //   - model load time
@@ -10,7 +10,7 @@
 //   cmake -B build -S stage1a -DCMAKE_BUILD_TYPE=Release
 //   cmake --build build --config Release
 // Run:
-//   ./build/stage1a/max_infer --model models/<model>.gguf --prompt "hi"
+//   ./build/stage1a/leo_infer --model models/<model>.gguf --prompt "hi"
 
 #include <chrono>
 #include <cstdio>
@@ -113,7 +113,7 @@ llama_batch make_batch(const std::vector<llama_token>& tokens, llama_pos pos0) {
 int main(int argc, char** argv) {
     const Args args = parse_args(argc, argv);
     if (args.model.empty()) {
-        std::fprintf(stderr, "usage: max_infer --model <path.gguf> [--prompt \"...\"] "
+        std::fprintf(stderr, "usage: leo_infer --model <path.gguf> [--prompt \"...\"] "
                              "[--max-tokens N] [--threads N] [--temp F] [--seed N]\n");
         return 1;
     }

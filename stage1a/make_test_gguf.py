@@ -29,7 +29,7 @@ writer = gguf.GGUFWriter(
     os.path.join(os.path.dirname(__file__), "..", "models", "max-test-260k.gguf"), "llama"
 )
 writer.add_name("max-test-260k")
-writer.add_description("Tiny random-weight test model for MAX stage 1A pipeline validation")
+writer.add_description("Tiny random-weight test model for LEO stage 1A pipeline validation")
 writer.add_architecture()
 writer.add_context_length(CTX)
 writer.add_embedding_length(EMBED)
