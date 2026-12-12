@@ -23,10 +23,13 @@ FFN = 176
 BLOCKS = 1
 CTX = 256
 
+OUT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "models", "max-test-260k.gguf"))
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+
 rng = np.random.default_rng(42)
 
 writer = gguf.GGUFWriter(
-    os.path.join(os.path.dirname(__file__), "..", "models", "max-test-260k.gguf"), "llama"
+    OUT, "llama"
 )
 writer.add_name("max-test-260k")
 writer.add_description("Tiny random-weight test model for LEO stage 1A pipeline validation")
