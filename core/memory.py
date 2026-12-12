@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 _LOCK = threading.RLock()
-_STATE: dict[str, sqlite3.Connection | None] = {"connection": None}
+_STATE: dict[str, object] = {"connection": None, "memory_enabled": True}
 _MEMORY_ENABLED = True
 
 _SCHEMA = """
@@ -56,7 +56,6 @@ def _utc_now() -> str:
 
 
 def configure(db_path: str | Path) -> None:
-    global _STATE
     with _LOCK:
         if _STATE["connection"] is not None:
             _STATE["connection"].close()
@@ -78,12 +77,13 @@ def get_connection() -> sqlite3.Connection:
 
 
 def set_memory_enabled(enabled: bool) -> None:
-    global _MEMORY_ENABLED
-    _MEMORY_ENABLED = enabled
+    with _LOCK:
+        _STATE["memory_enabled"] = enabled
 
 
 def memory_enabled() -> bool:
-    return _MEMORY_ENABLED
+    with _LOCK:
+        return bool(_STATE["memory_enabled"])
 
 
 # --------------------------------------------------------------- conversations
@@ -186,11 +186,17 @@ def add_memory(
     conversation_id: int | None = None,
     importance: float = 0.5,
 ) -> int | None:
-    if not _MEMORY_ENABLED or not content.strip():
+    if not memory_enabled() or not content.strip():
         return None
     now = _utc_now()
     with _LOCK:
         connection = get_connection()
+        duplicate = connection.execute(
+            "SELECT id FROM memories WHERE content = ? AND active = 1",
+            (content.strip(),),
+        ).fetchone()
+        if duplicate is not None:
+            return None
         cursor = connection.execute(
             "INSERT INTO memories (kind, content, source_conversation_id, "
             "importance, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -215,9 +221,9 @@ def list_memories(active_only: bool = True, limit: int = 500) -> list[dict[str, 
 
 
 def search_memories(query: str, limit: int = 20) -> list[dict[str, Any]]:
-    if not _MEMORY_ENABLED or not query.strip():
+    if not memory_enabled() or not query.strip():
         return []
-    terms = [term for term in re.findall(r"\w{3,}", query.lower())][:8]
+    terms = list(re.findall(r"\w{3,}", query.lower()))[:8]
     if not terms:
         return []
     with _LOCK:

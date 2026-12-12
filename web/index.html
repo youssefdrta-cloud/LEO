@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M.A.X.</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <nav id="sidebar">
+    <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">M.A.X</span></div>
+    <button id="new-chat" class="btn-primary">+ New conversation</button>
+    <input id="search" type="search" placeholder="Search conversations…" autocomplete="off">
+    <div id="conversation-list" class="conv-list"></div>
+    <div class="sidebar-footer">
+      <button class="btn-ghost" data-panel="memory">Memory</button>
+      <button class="btn-ghost" data-panel="settings">Settings</button>
+      <button class="btn-ghost" data-panel="diagnostics">Diagnostics</button>
+      <div class="engine-row"><span id="engine-dot" class="dot"></span><span id="engine-label">checking…</span></div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header id="chat-header"><span id="chat-title">New conversation</span><span id="chat-model"></span></header>
+    <section id="chat-scroll"><div id="chat"></div>
+      <div id="empty-state">
+        <div class="empty-mark">◆</div>
+        <h1>M.A.X</h1>
+        <p>Private. Local. Yours.<br>Say what's on your mind.</p>
+      </div>
+    </section>
+    <footer id="composer">
+      <textarea id="input" rows="1" placeholder="Message M.A.X…"></textarea>
+      <button id="send" class="btn-primary" disabled>Send</button>
+    </footer>
+  </main>
+</div>
+
+<!-- Memory Center -->
+<aside class="panel" id="panel-memory" hidden>
+  <div class="panel-head"><h2>Memory Center</h2><button class="btn-close" data-close>✕</button></div>
+  <label class="switch-row">Memory enabled
+    <input type="checkbox" id="memory-toggle"><span class="switch"></span>
+  </label>
+  <div class="memory-add">
+    <input id="memory-input" type="text" placeholder="Teach M.A.X something to remember…">
+    <button id="memory-add" class="btn-primary">Remember</button>
+  </div>
+  <div id="memory-list" class="memory-list"></div>
+  <button id="memory-wipe" class="btn-danger">Delete all memories</button>
+</aside>
+
+<!-- Settings -->
+<aside class="panel" id="panel-settings" hidden>
+  <div class="panel-head"><h2>Settings</h2><button class="btn-close" data-close>✕</button></div>
+  <div class="field"><label>Performance mode</label>
+    <select id="set-mode"><option value="lightweight">Lightweight</option><option value="balanced">Balanced</option><option value="advanced">Advanced</option></select>
+  </div>
+  <div class="field"><label>Chat model (installed)</label><select id="set-model"></select></div>
+  <div class="field"><label>Creativity <span id="temp-value"></span></label>
+    <input type="range" id="set-temp" min="0" max="1.5" step="0.1"></div>
+  <div class="field"><label>History depth <span id="hist-value"></span></label>
+    <input type="range" id="set-hist" min="4" max="24" step="2"></div>
+  <p class="hint">Changes save instantly. Models install with <code>ollama pull &lt;name&gt;</code>.</p>
+</aside>
+
+<!-- Diagnostics -->
+<aside class="panel" id="panel-diagnostics" hidden>
+  <div class="panel-head"><h2>Diagnostics</h2><button class="btn-close" data-close>✕</button></div>
+  <div id="diag-body" class="diag"></div>
+</aside>
+
+<script src="/app.js"></script>
+</body>
+</html>
