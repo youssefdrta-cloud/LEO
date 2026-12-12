@@ -271,6 +271,84 @@ function fillDiagnostics(status) {
   body.appendChild(grid);
 }
 
+/* --------------------------------------------------------- voice mode */
+
+const voice = {
+  open: false,
+  timer: null,
+  since: 0,
+  state: "idle",
+};
+
+function setOrbState(s) {
+  const orb = $("#orb");
+  orb.className = "orb " + s;
+  const labels = {
+    idle: "Ready",
+    starting: "Waking up…",
+    listening: "Listening…",
+    thinking: "Thinking…",
+    speaking: "Speaking…",
+  };
+  $("#voice-state-label").textContent = labels[s] || s;
+}
+
+function addVoiceLine(role, text) {
+  const log = $("#voice-transcript");
+  const line = document.createElement("div");
+  line.className = "v-line " + (role === "user" ? "v-user" : "v-max");
+  line.textContent = text;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function pollVoice() {
+  try {
+    const snap = await api(`/api/voice/state?since=${voice.since}`);
+    voice.state = snap.state;
+    setOrbState(snap.state);
+    $("#voice-level-fill").style.width =
+      Math.min(100, (snap.level || 0) / 40) + "%";
+    for (const event of snap.events || []) {
+      voice.since = Math.max(voice.since, event.seq || 0);
+      if (event.type === "user") addVoiceLine("user", event.text);
+      else if (event.type === "max") addVoiceLine("max", event.text);
+      else if (event.type === "error") {
+        $("#voice-error").textContent = "⚠ " + event.message;
+      } else if (event.type === "ended") {
+        $("#voice-error").textContent = "";
+      }
+    }
+    const active = snap.state !== "idle";
+    $("#voice-start").hidden = active;
+    $("#voice-mute").hidden = !active;
+    $("#voice-end").hidden = !active;
+    $("#voice-mute").textContent = snap.muted ? "Unmute mic" : "Mute mic";
+    if (snap.error) $("#voice-error").textContent = "⚠ " + snap.error;
+  } catch {
+    /* server briefly busy; keep polling */
+  }
+}
+
+function openVoice() {
+  voice.open = true;
+  voice.since = 0;
+  $("#voice-transcript").innerHTML = "";
+  $("#voice-error").textContent = "";
+  $("#voice-screen").hidden = false;
+  setOrbState(voice.state);
+  pollVoice();
+  voice.timer = setInterval(pollVoice, 350);
+}
+
+function closeVoice() {
+  voice.open = false;
+  if (voice.timer) clearInterval(voice.timer);
+  voice.timer = null;
+  if (voice.state !== "idle") api("/api/voice/stop", { method: "POST" });
+  $("#voice-screen").hidden = true;
+}
+
 /* --------------------------------------------------------------- wire */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -331,6 +409,18 @@ document.addEventListener("DOMContentLoaded", () => {
     await api("/api/memories", { method: "DELETE" });
     refreshMemories();
   };
+
+  $("#voice-mode").onclick = openVoice;
+  $("#voice-exit").onclick = closeVoice;
+  $("#voice-start").onclick = () =>
+    api("/api/voice/start", { method: "POST" }).then(pollVoice);
+  $("#voice-end").onclick = () =>
+    api("/api/voice/stop", { method: "POST" }).then(pollVoice);
+  $("#voice-mute").onclick = () =>
+    api("/api/voice/mute", {
+      method: "POST",
+      body: JSON.stringify({ muted: $("#voice-mute").textContent.startsWith("Mute") }),
+    }).then(pollVoice);
 
   $("#set-mode").onchange = (e) => saveSetting({ mode: e.target.value });
   $("#set-model").onchange = (e) => saveSetting({ chat_model: e.target.value });

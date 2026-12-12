@@ -14,6 +14,7 @@
     <input id="search" type="search" placeholder="Search conversations…" autocomplete="off">
     <div id="conversation-list" class="conv-list"></div>
     <div class="sidebar-footer">
+      <button class="btn-ghost" id="voice-mode">◈ Voice mode</button>
       <button class="btn-ghost" data-panel="memory">Memory</button>
       <button class="btn-ghost" data-panel="settings">Settings</button>
       <button class="btn-ghost" data-panel="diagnostics">Diagnostics</button>
@@ -35,6 +36,23 @@
       <button id="send" class="btn-primary" disabled>Send</button>
     </footer>
   </main>
+</div>
+
+<!-- Voice mode -->
+<div id="voice-screen" hidden>
+  <button id="voice-exit" class="btn-ghost">✕ Exit voice</button>
+  <div class="voice-stage">
+    <div id="orb" class="orb idle"><div class="orb-core"></div><div class="orb-ring"></div></div>
+    <div id="voice-state-label">Ready</div>
+    <div id="voice-level-bar"><div id="voice-level-fill"></div></div>
+  </div>
+  <div id="voice-transcript" class="voice-transcript"></div>
+  <div class="voice-controls">
+    <button id="voice-start" class="btn-primary">Start conversation</button>
+    <button id="voice-mute" class="btn-ghost" hidden>Mute mic</button>
+    <button id="voice-end" class="btn-danger" hidden>End conversation</button>
+  </div>
+  <p class="hint" id="voice-error"></p>
 </div>
 
 <!-- Memory Center -->

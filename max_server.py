@@ -83,6 +83,13 @@ class MaxHandler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             self._static("index.html")
             return
+        if path == "/api/voice/state":
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            since = int(query.get("since", ["0"])[0])
+            from core.voice_session import SESSION
+
+            self._json(SESSION.snapshot(since))
+            return
         if path.startswith("/api/"):
             self._api_get(path)
             return
@@ -147,6 +154,21 @@ class MaxHandler(BaseHTTPRequestHandler):
 
     def _api_post(self, path: str) -> None:
         data = self._body()
+        if path == "/api/voice/start":
+            from core.voice_session import SESSION
+
+            self._json(SESSION.start())
+            return
+        if path == "/api/voice/stop":
+            from core.voice_session import SESSION
+
+            self._json(SESSION.stop())
+            return
+        if path == "/api/voice/mute":
+            from core.voice_session import SESSION
+
+            self._json(SESSION.set_muted(bool(data.get("muted", False))))
+            return
         if path == "/api/conversations":
             title = str(data.get("title", "")).strip()
             self._json({"id": memory.create_conversation(title)})
