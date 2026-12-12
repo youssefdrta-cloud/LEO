@@ -9,7 +9,7 @@ from pathlib import Path
 from core.hardware import PERF_MODES, detect_hardware
 
 _LOCK = threading.Lock()
-_PATH: Path | None = None
+_STATE: dict[str, Path | None] = {"path": None}
 
 _DEFAULTS: dict[str, object] = {
     "mode": "balanced",
@@ -28,15 +28,16 @@ _DEFAULTS: dict[str, object] = {
 
 
 def configure(path: Path) -> None:
-    global _PATH
-    _PATH = path
-    _PATH.parent.mkdir(parents=True, exist_ok=True)
+    with _LOCK:
+        _STATE["path"] = path
+        _STATE["path"].parent.mkdir(parents=True, exist_ok=True)
 
 
 def _file() -> Path:
-    if _PATH is None:
+    held = _STATE["path"]
+    if held is None:
         raise RuntimeError("settings not configured; call configure() first")
-    return _PATH
+    return held
 
 
 def load() -> dict[str, object]:
